@@ -9,10 +9,13 @@ pub const sce = struct {
     pub const cpu = @import("sce/cpu.zig");
     pub const beep = @import("sce/beep.zig");
     pub const sleep = @import("sce/sleep.zig");
+    pub const firmware = @import("sce/firmware.zig");
 };
 
+pub const fs = libc.fs;
 pub const notify = sce.notify.notify;
 pub const beep = sce.beep.beep;
 pub const BeepId = sce.beep.BeepId;
 pub const sleep = sce.sleep.sleep;
-pub const fs = libc.fs.File;
+
+pub const getFirmwareVersion = sce.firmware.Version.get;

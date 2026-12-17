@@ -1,6 +1,9 @@
 const ps5 = @import("ps5");
 
 pub fn main() !void {
+    const version = ps5.getFirmwareVersion();
+    try ps5.notify("zelf: Running on console {d}.{d}", .{ version.major, version.minor });
+
     try ps5.notify("zelf: Hello from {s}!", .{"zelf"});
     _ = ps5.sleep(1500);
 
@@ -10,7 +13,7 @@ pub fn main() !void {
     const cpu = try ps5.sce.thermal.getCpuTemperature();
     try ps5.notify("zelf: CPU is at {d}C", .{cpu});
 
-    const file = try ps5.fs.open("/user/data/nanodns/nanodns.ini");
+    const file = try ps5.fs.File.open("/user/data/nanodns/nanodns.ini");
     defer file.close();
 
     var buf: [256]u8 = undefined;
