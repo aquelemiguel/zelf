@@ -1,4 +1,4 @@
-extern fn sceKernelIccSetBuzzer(value: c_int) c_int;
+extern "c" fn sceKernelIccSetBuzzer(value: c_int) c_int;
 
 pub const BeepId = enum(u8) { silent, short, error_pattern, long };
 

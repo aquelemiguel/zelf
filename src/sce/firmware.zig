@@ -1,4 +1,4 @@
-extern fn kernel_get_fw_version() u32;
+extern "c" fn kernel_get_fw_version() u32;
 
 pub const Version = struct {
     raw: u32,

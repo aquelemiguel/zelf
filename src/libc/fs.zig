@@ -1,7 +1,7 @@
 const c = struct {
-    extern fn open(path: [*:0]const u8, oflag: c_int, ...) c_int;
-    extern fn read(fd: c_int, buf: [*]u8, nbytes: usize) isize;
-    extern fn close(fd: c_int) c_int;
+    extern "c" fn open(path: [*:0]const u8, oflag: c_int, ...) c_int;
+    extern "c" fn read(fd: c_int, buf: [*]u8, nbytes: usize) isize;
+    extern "c" fn close(fd: c_int) c_int;
 };
 
 const O_RDONLY: c_int = 0x0000;

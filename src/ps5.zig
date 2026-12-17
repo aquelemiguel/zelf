@@ -10,6 +10,7 @@ pub const sce = struct {
     pub const beep = @import("sce/beep.zig");
     pub const sleep = @import("sce/sleep.zig");
     pub const firmware = @import("sce/firmware.zig");
+    pub const hardware = @import("sce/hardware.zig");
 };
 
 pub const fs = libc.fs;

@@ -1,12 +1,10 @@
-const c = struct {
-    extern fn getpid() c_int;
-    extern fn getppid() c_int;
-};
+extern "c" fn getpid() c_int;
+extern "c" fn getppid() c_int;
 
 pub fn getPid() i32 {
-    return c.getpid();
+    return getpid();
 }
 
 pub fn getPpid() i32 {
-    return c.getppid();
+    return getppid();
 }

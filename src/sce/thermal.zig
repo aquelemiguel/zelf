@@ -1,5 +1,11 @@
-extern fn sceKernelGetCpuTemperature(out_celsius: *c_int) c_int;
-extern fn sceKernelGetSocSensorTemperature(sensor_id: c_int, out_celsius: *c_int) c_int;
+extern "c" fn sceKernelGetCpuTemperature(
+    out_celsius: *c_int,
+) c_int;
+
+extern "c" fn sceKernelGetSocSensorTemperature(
+    sensor_id: c_int,
+    out_celsius: *c_int,
+) c_int;
 
 pub const Error = error{SensorFailed};
 
