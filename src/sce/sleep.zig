@@ -1,5 +1,5 @@
-extern fn sceKernelSleep(seconds: c_uint) c_uint;
+extern fn sceKernelUsleep(microseconds: c_uint) c_int;
 
-pub fn sleep(seconds: u32) u32 {
-    return sceKernelSleep(seconds);
+pub fn sleep(milliseconds: u32) void {
+    _ = sceKernelUsleep(milliseconds * 1000);
 }

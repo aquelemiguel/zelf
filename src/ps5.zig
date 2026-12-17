@@ -11,3 +11,6 @@ pub const sce = struct {
 };
 
 pub const notify = sce.notify.notify;
+pub const beep = sce.beep.beep;
+pub const BeepId = sce.beep.BeepId;
+pub const sleep = sce.sleep.sleep;

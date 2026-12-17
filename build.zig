@@ -9,18 +9,40 @@ pub const PayloadOptions = struct {
 };
 
 pub fn build(b: *std.Build) void {
-    addPayload(b, b, .{
-        .name = "hello",
-        .root = b.path("examples/hello/main.zig"),
-        // @todo: need to document how to install ps5-payload-sdk in the readme
-        .sdk = b.option([]const u8, "ps5-sdk", "PS5 payload SDK path") orelse "/opt/ps5-payload-sdk",
-        .host = b.option([]const u8, "host", "PS5 address") orelse "ps5",
-        // @todo: default is elfldr default port, maybe change it later...
-        .port = b.option([]const u8, "port", "ELF loader port") orelse "9021",
-    });
+    // @todo: need to document how to install ps5-payload-sdk in the readme
+    const sdk = b.option([]const u8, "ps5-sdk", "PS5 payload SDK path") orelse "/opt/ps5-payload-sdk";
+    const host = b.option([]const u8, "host", "PS5 address") orelse "ps5";
+    // @todo: default is elfldr default port, maybe change it later...
+    const port = b.option([]const u8, "port", "ELF loader port") orelse "9021";
+    const selected = b.option([]const u8, "example", "Example payload to send") orelse "hello";
+
+    const examples = [_]struct { name: []const u8, path: []const u8 }{
+        .{ .name = "hello", .path = "examples/hello/main.zig" },
+        .{ .name = "beep", .path = "examples/beep/main.zig" },
+    };
+
+    const send_step = b.step("send", "Send the selected example payload to the console");
+
+    for (examples) |ex| {
+        const elf = addPayload(b, b, .{
+            .name = ex.name,
+            .root = b.path(ex.path),
+            .sdk = sdk,
+            .host = host,
+            .port = port,
+        });
+
+        if (std.mem.eql(u8, ex.name, selected)) {
+            const send = b.addSystemCommand(&.{
+                "sh", "-c", "nc -w 1 \"$0\" \"$1\" < \"$2\"", host, port,
+            });
+            send.addFileArg(elf);
+            send_step.dependOn(&send.step);
+        }
+    }
 }
 
-pub fn addPayload(owner: *std.Build, lib: *std.Build, opts: PayloadOptions) void {
+pub fn addPayload(owner: *std.Build, lib: *std.Build, opts: PayloadOptions) std.Build.LazyPath {
     const target = owner.resolveTargetQuery(.{
         .cpu_arch = .x86_64,
         .os_tag = .freebsd,
@@ -55,12 +77,7 @@ pub fn addPayload(owner: *std.Build, lib: *std.Build, opts: PayloadOptions) void
     link.addArg("-o");
 
     const elf = link.addOutputFileArg(elf_name);
-
     owner.getInstallStep().dependOn(&owner.addInstallBinFile(elf, elf_name).step);
 
-    const send = owner.addSystemCommand(&.{
-        "sh", "-c", "nc -w 1 \"$0\" \"$1\" < \"$2\"", opts.host, opts.port,
-    });
-    send.addFileArg(elf);
-    owner.step("send", "Send the payload to the console").dependOn(&send.step);
+    return elf;
 }
