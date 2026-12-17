@@ -74,6 +74,7 @@ pub fn addPayload(owner: *std.Build, lib: *std.Build, opts: PayloadOptions) std.
 
     const link = owner.addSystemCommand(&.{owner.fmt("{s}/bin/prospero-clang", .{opts.sdk})});
     link.addFileArg(obj.getEmittedBin());
+    link.addArg("-lkernel_sys");
     link.addArg("-o");
 
     const elf = link.addOutputFileArg(elf_name);
