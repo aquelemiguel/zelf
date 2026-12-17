@@ -1,5 +1,6 @@
 pub const libc = struct {
     pub const process = @import("libc/process.zig");
+    pub const fs = @import("libc/fs.zig");
 };
 
 pub const sce = struct {
@@ -14,3 +15,4 @@ pub const notify = sce.notify.notify;
 pub const beep = sce.beep.beep;
 pub const BeepId = sce.beep.BeepId;
 pub const sleep = sce.sleep.sleep;
+pub const fs = libc.fs.File;
