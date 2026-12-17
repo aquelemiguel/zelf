@@ -19,6 +19,7 @@ pub fn build(b: *std.Build) void {
     const examples = [_]struct { name: []const u8, path: []const u8 }{
         .{ .name = "hello", .path = "examples/hello/main.zig" },
         .{ .name = "beep", .path = "examples/beep/main.zig" },
+        .{ .name = "thermals", .path = "examples/thermals/main.zig" },
     };
 
     const send_step = b.step("send", "Send the selected example payload to the console");

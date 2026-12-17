@@ -14,9 +14,6 @@ pub fn main() !void {
     // const pid = ps5.libc.process.getPid();
     // try ps5.notify("zelf: pid is {d}", .{pid});
 
-    // const cpu = try ps5.sce.thermal.getCpuTemperature();
-    // try ps5.notify("zelf: CPU is at {d}C", .{cpu});
-
     // const file = try ps5.fs.File.open("/user/data/nanodns/nanodns.ini");
     // defer file.close();
 
