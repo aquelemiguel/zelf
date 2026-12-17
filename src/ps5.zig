@@ -1,9 +1,11 @@
-const notify_impl = @import("notify.zig");
-const thermal_impl = @import("thermal.zig");
+pub const libc = struct {
+    pub const process = @import("libc/process.zig");
+};
 
-pub const notify = notify_impl.notify;
-pub const NotifyError = notify_impl.Error;
+pub const sce = struct {
+    pub const notify = @import("sce/notify.zig");
+    pub const thermal = @import("sce/thermal.zig");
+    pub const cpu = @import("sce/cpu.zig");
+};
 
-pub const cpuTemperature = thermal_impl.cpuTemperature;
-pub const socTemperature = thermal_impl.socTemperature;
-pub const ThermalError = thermal_impl.Error;
+pub const notify = sce.notify.notify;
