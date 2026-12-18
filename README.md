@@ -1,8 +1,6 @@
 # zelf
 
-*zelf* is a **work in progress (!)** Zig library and build toolkit for PS5 payload development, providing bindings to selected PS5 kernel and libc APIs.
-
-Zig's build system handles compiling and linking ELF payloads with the [PS5 Payload SDK](https://github.com/ps5-payload-dev/sdk), so no Makefiles or C code are required.
+*zelf* is a **work in progress (!)** Zig library and build toolkit for PS5 payload development, providing bindings to selected PS5 kernel and libc APIs. Zig's build system handles compiling and linking ELF payloads with the [PS5 Payload SDK](https://github.com/ps5-payload-dev/sdk), so no Makefiles or C code are required.
 
 ## Try out the examples
 
@@ -10,7 +8,7 @@ Zig's build system handles compiling and linking ELF payloads with the [PS5 Payl
 zig build send -Dhost=PS5_HOST -Dexample=hello
 ```
 
-Set `-Dps5-sdk=/path/to/ps5-payload-sdk` if the SDK is not installed at `/opt/ps5-payload-sdk`.
+The send step uses `sh` on host and `nc` (netcat) to transfer the payload to your PS5. On macOS and Linux, make sure `nc` is available. On Windows, run through WSL or Git Bash with netcat installed.
 
 ## Use as a dependency
 
