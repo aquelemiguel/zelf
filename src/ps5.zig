@@ -2,6 +2,7 @@ pub const libc = struct {
     pub const process = @import("libc/process.zig");
     pub const fs = @import("libc/fs.zig");
     pub const network = @import("libc/network.zig");
+    pub const time = @import("libc/time.zig");
 };
 
 pub const sce = struct {
@@ -16,6 +17,7 @@ pub const sce = struct {
 
 pub const fs = libc.fs;
 pub const network = libc.network;
+pub const time = libc.time;
 pub const notify = sce.notify.notify;
 pub const beep = sce.beep.beep;
 pub const BeepId = sce.beep.BeepId;

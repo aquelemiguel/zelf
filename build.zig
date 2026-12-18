@@ -21,6 +21,7 @@ pub fn build(b: *std.Build) void {
         .{ .name = "beep", .path = "examples/beep/main.zig" },
         .{ .name = "thermals", .path = "examples/thermals/main.zig" },
         .{ .name = "network", .path = "examples/network/main.zig" },
+        .{ .name = "time", .path = "examples/time/main.zig" },
     };
 
     const send_step = b.step("send", "Send the selected example payload to the console");
