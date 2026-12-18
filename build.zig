@@ -9,6 +9,10 @@ pub const PayloadOptions = struct {
 };
 
 pub fn build(b: *std.Build) void {
+    _ = b.addModule("ps5", .{
+        .root_source_file = b.path("src/ps5.zig"),
+    });
+
     // @todo: need to document how to install ps5-payload-sdk in the readme
     const sdk = b.option([]const u8, "ps5-sdk", "PS5 payload SDK path") orelse "/opt/ps5-payload-sdk";
     const host = b.option([]const u8, "host", "PS5 address") orelse "ps5";
