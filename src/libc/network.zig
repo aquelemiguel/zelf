@@ -3,8 +3,8 @@ const c = struct {
     extern "c" fn bind(fd: c_int, address: *const SockAddr, address_len: u32) c_int;
     extern "c" fn listen(fd: c_int, backlog: c_int) c_int;
     extern "c" fn accept(fd: c_int, address: ?*SockAddr, address_len: ?*u32) c_int;
-    extern "c" fn recv(fd: c_int, buffer: [*]u8, length: usize, flags: c_int) isize;
-    extern "c" fn send(fd: c_int, buffer: [*]const u8, length: usize, flags: c_int) isize;
+    extern "c" fn recv(fd: c_int, buf: [*]u8, length: usize, flags: c_int) isize;
+    extern "c" fn send(fd: c_int, buf: [*]const u8, length: usize, flags: c_int) isize;
     extern "c" fn close(fd: c_int) c_int;
 };
 
@@ -84,20 +84,31 @@ pub fn serve(port: u16, backlog: u8, comptime handler: anytype) Error!void {
 pub const TcpStream = struct {
     fd: c_int,
 
-    pub fn receive(self: @This(), buffer: []u8) Error!usize {
-        const n = c.recv(self.fd, buffer.ptr, buffer.len, 0);
+    pub fn receive(self: @This(), buf: []u8) Error!usize {
+        const n = c.recv(self.fd, buf.ptr, buf.len, 0);
         if (n < 0) {
             return error.ReceiveFailed;
         }
         return @intCast(n);
     }
 
-    pub fn send(self: @This(), buffer: []const u8) Error!usize {
-        const n = c.send(self.fd, buffer.ptr, buffer.len, 0);
+    pub fn send(self: @This(), buf: []const u8) Error!usize {
+        const n = c.send(self.fd, buf.ptr, buf.len, 0);
         if (n < 0) {
             return error.SendFailed;
         }
         return @intCast(n);
+    }
+
+    pub fn sendAll(self: @This(), buf: []const u8) Error!void {
+        var sent: usize = 0;
+        while (sent < buf.len) {
+            const n = try self.send(buf[sent..]);
+            if (n == 0) {
+                return error.SendFailed;
+            }
+            sent += n;
+        }
     }
 
     pub fn close(self: @This()) void {

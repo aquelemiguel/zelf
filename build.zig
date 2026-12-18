@@ -20,7 +20,7 @@ pub fn build(b: *std.Build) void {
         .{ .name = "hello", .path = "examples/hello/main.zig" },
         .{ .name = "beep", .path = "examples/beep/main.zig" },
         .{ .name = "thermals", .path = "examples/thermals/main.zig" },
-        .{ .name = "webserver", .path = "examples/webserver/main.zig" },
+        .{ .name = "network", .path = "examples/network/main.zig" },
     };
 
     const send_step = b.step("send", "Send the selected example payload to the console");
