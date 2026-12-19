@@ -10,9 +10,13 @@ First install the [PS5 Payload SDK](https://github.com/ps5-payload-dev/sdk) and 
 zig build send -Dps5-sdk=/path/to/ps5-payload-sdk -Dhost=PS5_HOST -Dexample=hello
 ```
 
-The send step uses `sh` on host and `nc` (netcat) to transfer the payload to your PS5. On macOS and Linux, make sure `nc` is available. On Windows, run through WSL or Git Bash with netcat installed.
+The send step uses `sh` on host and `nc` (netcat) to transfer the payload to your PS5. On macOS and Linux, make sure `nc` is set up. On Windows, run through WSL or Git Bash with netcat installed.
 
 ## Use as a dependency
+
+If starting a new project from scratch, make use of [zelf-template](https://github.com/aquelemiguel/zelf-template) to get a ready-to-build sample project.
+
+### Add to a existing project
 
 From your project, add `zelf` as a Zig dependency:
 
