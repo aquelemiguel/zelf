@@ -3,7 +3,7 @@ const std = @import("std");
 pub const PayloadOptions = struct {
     name: []const u8,
     root: std.Build.LazyPath,
-    sdk: []const u8,
+    sdk: ?[]const u8 = null,
     extra_libs: []const []const u8 = &.{},
 };
 
@@ -23,6 +23,13 @@ pub fn targetOptions(b: *std.Build) TargetOptions {
         .host = b.option([]const u8, "host", "PS5 address") orelse "ps5",
         .port = b.option([]const u8, "port", "ELF loader port") orelse "9021",
     };
+}
+
+pub fn addSendStep(owner: *std.Build, opts: PayloadOptions) void {
+    const dep = owner.dependencyFromBuildZig(@This(), .{});
+    const elf = addPayload(owner, dep.builder, opts);
+    const step = owner.step("send", "Build and send the payload");
+    step.dependOn(&addSend(owner, elf, targetOptions(owner)).step);
 }
 
 pub fn build(b: *std.Build) void {
@@ -96,7 +103,9 @@ pub fn addPayload(owner: *std.Build, lib: *std.Build, opts: PayloadOptions) std.
 
     const elf_name = owner.fmt("{s}.elf", .{opts.name});
 
-    const link = owner.addSystemCommand(&.{owner.fmt("{s}/bin/prospero-clang", .{opts.sdk})});
+    const sdk = opts.sdk orelse sdkOption(owner);
+
+    const link = owner.addSystemCommand(&.{owner.fmt("{s}/bin/prospero-clang", .{sdk})});
     link.addFileArg(obj.getEmittedBin());
     link.addArg("-lkernel_sys");
     for (opts.extra_libs) |library| {
