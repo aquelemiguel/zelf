@@ -7,6 +7,24 @@ pub const PayloadOptions = struct {
     extra_libs: []const []const u8 = &.{},
 };
 
+pub const TargetOptions = struct {
+    host: []const u8,
+    port: []const u8,
+};
+
+pub fn sdkOption(b: *std.Build) []const u8 {
+    return b.option([]const u8, "ps5-sdk", "PS5 payload SDK path") orelse
+        b.graph.environ_map.get("PS5_PAYLOAD_SDK") orelse
+        "/opt/ps5-payload-sdk";
+}
+
+pub fn targetOptions(b: *std.Build) TargetOptions {
+    return .{
+        .host = b.option([]const u8, "host", "PS5 address") orelse "ps5",
+        .port = b.option([]const u8, "port", "ELF loader port") orelse "9021",
+    };
+}
+
 pub fn build(b: *std.Build) void {
     _ = b.addModule("ps5", .{
         .root_source_file = b.path("src/ps5.zig"),
@@ -14,12 +32,6 @@ pub fn build(b: *std.Build) void {
 
     if (!b.isRoot()) return;
 
-    const sdk = b.option([]const u8, "ps5-sdk", "PS5 payload SDK path") orelse
-        b.graph.environ_map.get("PS5_PAYLOAD_SDK") orelse
-        "/opt/ps5-payload-sdk";
-
-    const host = b.option([]const u8, "host", "PS5 address") orelse "ps5";
-    const port = b.option([]const u8, "port", "ELF loader port") orelse "9021";
     const selected = b.option([]const u8, "example", "Example payload to send") orelse "hello";
 
     const examples = [_]struct { name: []const u8, path: []const u8 }{
@@ -30,33 +42,27 @@ pub fn build(b: *std.Build) void {
         .{ .name = "time", .path = "examples/time/main.zig" },
     };
 
-    for (examples) |ex| {
-        if (std.mem.eql(u8, ex.name, selected)) break;
-    } else @panic(b.fmt("unknown -Dexample={s}", .{selected}));
+    const ex = for (examples) |e| {
+        if (std.mem.eql(u8, e.name, selected)) break e;
+    } else std.debug.panic("unknown -Dexample={s}", .{selected});
+
+    const elf = addPayload(b, b, .{
+        .name = ex.name,
+        .root = b.path(ex.path),
+        .sdk = sdkOption(b),
+    });
 
     const send_step = b.step("send", "Send the selected example payload to the console");
-
-    for (examples) |ex| {
-        if (!std.mem.eql(u8, ex.name, selected)) continue;
-
-        const elf = addPayload(b, b, .{
-            .name = ex.name,
-            .root = b.path(ex.path),
-            .sdk = sdk,
-        });
-
-        send_step.dependOn(&addSend(b, elf, host, port).step);
-    }
+    send_step.dependOn(&addSend(b, elf, targetOptions(b)).step);
 }
 
 pub fn addSend(
     owner: *std.Build,
     elf: std.Build.LazyPath,
-    host: []const u8,
-    port: []const u8,
+    opts: TargetOptions,
 ) *std.Build.Step.Run {
     const send = owner.addSystemCommand(&.{
-        "sh", "-c", "nc -w 1 \"$0\" \"$1\" < \"$2\"", host, port,
+        "sh", "-c", "nc -w 1 \"$0\" \"$1\" < \"$2\"", opts.host, opts.port,
     });
     send.addFileArg(elf);
     return send;
@@ -69,9 +75,7 @@ pub fn addPayload(owner: *std.Build, lib: *std.Build, opts: PayloadOptions) std.
         .cpu_model = .baseline,
     });
 
-    const ps5_mod = lib.modules.get("ps5") orelse lib.createModule(.{
-        .root_source_file = lib.path("src/ps5.zig"),
-    });
+    const ps5_mod = lib.modules.get("ps5").?;
 
     const user_mod = owner.createModule(.{
         .root_source_file = opts.root,
